@@ -22,9 +22,15 @@ app = FastAPI(
 # ── CORS ────────────────────────────────────────────────────────────────────
 from backend.config import FRONTEND_URL
 
+allowed_origins = [url.strip() for url in FRONTEND_URL.split(",") if url.strip()]
+for default_url in ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"]:
+    if default_url not in allowed_origins:
+        allowed_origins.append(default_url)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[FRONTEND_URL, "http://localhost:5173", "http://127.0.0.1:5173"],  # Frontend URL
+    allow_origins=allowed_origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

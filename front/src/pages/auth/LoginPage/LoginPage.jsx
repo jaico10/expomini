@@ -96,7 +96,7 @@ const LoginPage = ({ darkMode, setCurrentPage, setIsAuthenticated, setUser }) =>
                         </button>
                     </form>
                     <div className="divider">or continue with</div>
-                    <button className="btn btn-github btn-full">
+                    <button type="button" className="btn btn-github btn-full" onClick={() => window.location.href = `${API_URL}/auth/github/login`}>
                         <span>Continue with GitHub</span>
                     </button>
                 </div>

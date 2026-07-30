@@ -4,107 +4,129 @@ Code Sentinel is an AI-powered Static Application Security Testing (SAST) tool. 
 
 ---
 
-## Running in Docker (Recommended)
+## 🛠️ Project Setup & Installation
 
-Docker Compose manages all five services required for Code Sentinel:
-1. **Frontend**: Vite + React dev server (port `5173`)
-2. **Backend**: FastAPI API server (port `8000`)
-3. **Celery Worker**: Background task worker for scanning repositories
-4. **PostgreSQL**: Database for user and scan data (port `5432`)
-5. **Redis**: Broker/result backend for Celery (port `6379`)
+Follow these steps to set up the project locally:
 
-### Quick Start
+### 1. Environment Configuration (`.env`)
+The `.env` file is ignored to protect API keys and sensitive credentials.
+Copy `.env.example` to a new file named `.env`:
 
-To launch the entire application suite in Docker:
-
-#### On Windows (PowerShell):
-Run the provided PowerShell script from the project root:
-```powershell
-.\run_docker.ps1
-```
-
-#### On WSL / Linux / macOS (Bash):
-Run the provided shell script from the project root:
 ```bash
-./run_docker.sh
+cp .env.example .env
 ```
 
-Once all services are up:
-- **Frontend Dashboard**: [http://localhost:5173](http://localhost:5173)
-- **Backend API Swagger docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
-
-### Configuring GitHub OAuth Credentials
-
-The default `GITHUB_CLIENT_ID` in the `.env` file is registered with a callback URL pointing to a remote server. To run the GitHub login flow locally, you **must configure your own GitHub OAuth application**:
-
-1. Go to your **GitHub Settings** -> **Developer settings** -> **OAuth Apps** -> **Register a new application** ([Direct Link](https://github.com/settings/developers)).
-2. Fill in the details:
-   - **Application name**: `Code Sentinel (Local)`
-   - **Homepage URL**: `http://localhost:5173`
-   - **Authorization callback URL**: `http://localhost:8000/auth/github/callback`
-3. Click **Register application**.
-4. Generate a **Client Secret**.
-5. Copy the **Client ID** and **Client Secret**, and update them in your `.env` file:
-   ```env
-   GITHUB_CLIENT_ID=your_new_client_id
-   GITHUB_CLIENT_SECRET=your_new_client_secret
-   ```
-6. Rebuild and restart the Docker containers to apply the changes:
-   ```bash
-   docker compose down
-   # Run the start script again
-   ```
-
-### Stopping Services
-To stop and remove all running containers:
-```bash
-docker compose down
-```
-
-### Troubleshooting: Docker Daemon API Version Mismatch
-If you get an error like `500 Internal Server Error ... check if the server supports the requested API version`, your Docker CLI is requesting an API version that is newer than your Docker Desktop engine. 
-
-The startup scripts automatically set `DOCKER_API_VERSION=1.44` to address this issue. If running manually, prepend it to your command:
-- **PowerShell**: `$env:DOCKER_API_VERSION="1.44"; docker compose up --build`
-- **Bash**: `DOCKER_API_VERSION=1.44 docker compose up --build`
+Fill in the required values in `.env`:
+* **`GROQ_API_KEY`**: Your API key from the [Groq Console](https://console.groq.com/).
+* **`GITHUB_TOKEN`**: Personal Access Token for GitHub API access.
+* **`GITHUB_CLIENT_ID` & `GITHUB_CLIENT_SECRET`**: OAuth credentials from your GitHub OAuth app.
+* **`SECRET_KEY`**: Random secure string for JWT generation.
 
 ---
 
-## Local Development (Without Docker)
+### 2. Frontend Node Packages (`node_modules`)
+Navigate to the `front` folder and install dependencies:
 
-If you prefer to run services individually without Docker, ensure you have PostgreSQL and Redis installed and running locally.
-
-### 1. Prerequisites
-- **Redis**: Start the Redis server:
-  ```bash
-  sudo service redis-server start
-  ```
-- **PostgreSQL**: Ensure your database is running and credentials match your `.env` file.
-
-### 2. Backend FastAPI Server
-Set up your virtual environment, install dependencies, and run:
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: .\venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-### 3. Celery Background Worker
-Run the Celery worker to process scanning tasks:
-```bash
-# On Windows, -P solo is required for stability:
-celery -A backend.celery_app worker --loglevel=info -P solo
-
-# On Linux/macOS:
-celery -A backend.celery_app worker --loglevel=info
-```
-
-### 4. Frontend Dev Server
-Navigate to the frontend folder, install dependencies, and start:
 ```bash
 cd front
 npm install
-npm run dev
 ```
-Access the dashboard at [http://localhost:5173](http://localhost:5173).
+
+---
+
+### 3. Backend Python Virtual Environment (`venv`)
+Create and activate a Python virtual environment, then install dependencies:
+
+```bash
+# Create virtual environment
+python -m venv venv
+
+# Activate (Windows PowerShell/CMD)
+.\venv\Scripts\activate
+
+# Activate (Mac/Linux)
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+---
+
+### 4. Database Setup & Migrations
+Run Alembic database migrations to generate required database tables:
+
+```bash
+alembic upgrade head
+```
+
+---
+
+## 🚀 Running the Stack
+
+### Option A: Using Docker Compose (Recommended)
+
+Docker Compose manages all required services in a single command:
+- **Frontend**: Vite + React dev server (`port 5173`)
+- **Backend**: FastAPI API server (`port 8000`)
+- **Celery Worker**: Background scan processor
+- **PostgreSQL**: Database (`port 5432`)
+- **Redis**: Task broker (`port 6379`)
+
+Run:
+```bash
+docker compose up --build
+```
+Or use the convenience scripts:
+- **Windows**: `.\run_docker.ps1`
+- **Linux / macOS**: `./run_docker.sh`
+
+Access points:
+- **Frontend**: [http://localhost:5173](http://localhost:5173)
+- **API Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
+
+---
+
+### Option B: Local Development (Without Docker)
+
+1. **Start Database & Redis**: Ensure PostgreSQL and Redis servers are running locally.
+2. **Run Alembic Migrations**:
+   ```bash
+   alembic upgrade head
+   ```
+3. **Start FastAPI Backend**:
+   ```bash
+   uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+   ```
+4. **Start Celery Worker**:
+   ```bash
+   # Windows:
+   celery -A backend.celery_app worker --loglevel=info -P solo
+   # Linux/macOS:
+   celery -A backend.celery_app worker --loglevel=info
+   ```
+5. **Start Frontend**:
+   ```bash
+   cd front
+   npm run dev
+   ```
+
+---
+
+## 🌐 Hosting Frontend on Vercel with Local Backend
+
+To host the frontend on **Vercel** while keeping the backend running locally:
+
+1. **Expose Local Backend via HTTPS Tunnel**:
+   ```bash
+   # Option 1: ngrok
+   ngrok http 8000
+   
+   # Option 2: localtunnel
+   npx localtunnel --port 8000
+   ```
+2. **Deploy `front/` directory to Vercel**:
+   - Set **Root Directory** to `front`.
+   - Set Environment Variable: `VITE_API_URL` = `https://<your-tunnel-url>`.
+3. **Configure Backend CORS (`.env`)**:
+   - Set `FRONTEND_URL=https://your-project.vercel.app` in your local `.env`.
