@@ -78,7 +78,8 @@ Run:
 docker compose up --build
 ```
 Or use the convenience scripts:
-- **Windows**: `.\run_docker.ps1`
+- **Windows (Backend + Vercel Tunnel)**: `.\start_backend_and_tunnel.bat`
+- **Windows (Docker only)**: `.\run_docker.ps1`
 - **Linux / macOS**: `./run_docker.sh`
 
 Access points:
