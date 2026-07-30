@@ -113,5 +113,6 @@ def github_callback(code: str, db: Session = Depends(get_db)):
         data={"sub": db_user.email}, expires_delta=access_token_expires
     )
     from backend.config import FRONTEND_URL
+    clean_frontend_url = FRONTEND_URL.rstrip('/')
     # redirect to frontend dashboard with token in url
-    return RedirectResponse(url=f"{FRONTEND_URL}/?token={app_token}")
+    return RedirectResponse(url=f"{clean_frontend_url}/?token={app_token}")
