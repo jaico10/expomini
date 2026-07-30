@@ -33,7 +33,7 @@ services:
     environment:
       - DATABASE_URL=postgresql://minilang_user:jaico123@db:5432/minilang_db
       - REDIS_URL=redis://redis:6379/0
-      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
+      - FRONTEND_URL=${FRONTEND_URL:-https://expomini.vercel.app}
     depends_on:
       - db
       - redis

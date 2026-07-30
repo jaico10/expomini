@@ -123,5 +123,7 @@ def github_callback(code: str, db: Session = Depends(get_db)):
     )
     from backend.config import FRONTEND_URL
     clean_frontend_url = FRONTEND_URL.rstrip('/')
+    if not clean_frontend_url or "localhost" in clean_frontend_url:
+        clean_frontend_url = "https://expomini.vercel.app"
     # redirect to frontend dashboard with token in url
     return RedirectResponse(url=f"{clean_frontend_url}/?token={app_token}")
