@@ -85,10 +85,19 @@ def github_callback(code: str, db: Session = Depends(get_db)):
     # get emails
     email_resp = requests.get(user_url + "/emails", headers=user_headers)
     emails = email_resp.json()
-    primary_email = next((e["email"] for e in emails if e["primary"]), None)
     
+    primary_email = None
+    if isinstance(emails, list):
+        primary_email = next((e["email"] for e in emails if isinstance(e, dict) and e.get("primary")), None)
+        if not primary_email and len(emails) > 0 and isinstance(emails[0], dict):
+            primary_email = emails[0].get("email")
+
     if not primary_email:
-        raise HTTPException(status_code=400, detail="No primary email from GitHub")
+        primary_email = github_user.get("email")
+
+    if not primary_email:
+        username_fallback = github_user.get("login", "github_user")
+        primary_email = f"{username_fallback}@users.noreply.github.com"
         
     db_user = get_user_by_email(db, email=primary_email)
     
