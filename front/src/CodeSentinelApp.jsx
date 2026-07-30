@@ -60,7 +60,8 @@ const CodeSentinelApp = () => {
     try {
       const response = await fetch(`${API_URL}/auth/me`, {
         headers: {
-          'Authorization': `Bearer ${token}`
+          'Authorization': `Bearer ${token}`,
+          'bypass-tunnel-reminder': 'true'
         }
       });
       if (response.ok) {
@@ -84,7 +85,8 @@ const CodeSentinelApp = () => {
     try {
       const response = await fetch(`${API_URL}/scans/dashboard/stats`, {
         headers: {
-          'Authorization': `Bearer ${token}`
+          'Authorization': `Bearer ${token}`,
+          'bypass-tunnel-reminder': 'true'
         }
       });
       if (response.ok) {
@@ -107,7 +109,8 @@ const CodeSentinelApp = () => {
     try {
       const response = await fetch(`${API_URL}/scans/`, {
         headers: {
-          'Authorization': `Bearer ${token}`
+          'Authorization': `Bearer ${token}`,
+          'bypass-tunnel-reminder': 'true'
         }
       });
       if (response.ok) {
@@ -282,6 +285,7 @@ const LoginPage = ({ setIsAuthenticated, setCurrentPage, setUser, darkMode }) =>
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
+          'bypass-tunnel-reminder': 'true',
         },
         body: formData,
       });
@@ -442,6 +446,7 @@ const SignUpPage = ({ setCurrentPage, darkMode }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'bypass-tunnel-reminder': 'true',
         },
         body: JSON.stringify({
           username,

@@ -23,6 +23,7 @@ const LoginPage = ({ darkMode, setCurrentPage, setIsAuthenticated, setUser }) =>
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
+                    'bypass-tunnel-reminder': 'true',
                 },
                 body: formData.toString(),
             });

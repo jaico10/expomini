@@ -20,6 +20,7 @@ const SignUpPage = ({ darkMode, setCurrentPage, setIsAuthenticated, setUser }) =
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'bypass-tunnel-reminder': 'true',
                 },
                 body: JSON.stringify({
                     username,
@@ -40,6 +41,7 @@ const SignUpPage = ({ darkMode, setCurrentPage, setIsAuthenticated, setUser }) =
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
+                        'bypass-tunnel-reminder': 'true',
                     },
                     body: formData.toString(),
                 });
