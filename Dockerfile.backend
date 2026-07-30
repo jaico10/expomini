@@ -26,9 +26,12 @@ COPY requirements.txt .
 # Stage 5: Final double-check from requirements.txt to catch anything missed (including reportlab)
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy backend application source
+# Copy backend application source and start script
 COPY backend ./backend
+COPY start.sh ./start.sh
+RUN chmod +x ./start.sh
 
 EXPOSE 8000
 
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["./start.sh"]
+
