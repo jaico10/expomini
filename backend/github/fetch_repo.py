@@ -6,9 +6,24 @@ from backend.utils.file_filters import is_safe_code_file
 
 
 def parse_repo(repo_url: str):
-    clean = repo_url.rstrip("/").removesuffix(".git")
-    match = re.search(r"github\.com[:/]([\w-]+)/([\w.-]+)", clean)
-    return match.groups() if match else None
+    # 1. Clean up command prefixes and whitespaces
+    clean = repo_url.strip()
+    # Remove common clone commands
+    clean = re.sub(r'^(git clone\s+|gh repo clone\s+)', '', clean)
+    # Remove trailing .git and trailing slashes
+    clean = clean.rstrip("/").removesuffix(".git")
+    
+    # 2. Try matching standard github.com URLs (HTTPS, SSH, etc.)
+    match = re.search(r"github\.com[:/]([\w\-]+)/([\w\.\-]+)", clean)
+    if match:
+        return match.group(1), match.group(2)
+        
+    # 3. Try matching simple "owner/repo" format
+    match_simple = re.match(r"^([\w\-]+)/([\w\.\-]+)$", clean)
+    if match_simple:
+        return match_simple.group(1), match_simple.group(2)
+        
+    return None
 
 
 def fetch_repo_files(repo_url: str):

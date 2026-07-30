@@ -1,0 +1,20 @@
+# Ignore Python virtual environments
+venv/
+venv_linux/
+__pycache__/
+*.pyc
+
+# Ignore Node dependencies
+node_modules/
+front/node_modules/
+
+# Ignore git
+.git/
+.gitignore
+
+# Ignore local database and zip files
+*.db
+front.zip
+
+# Ignore local env (secrets are passed via compose environment/env_file)
+.env

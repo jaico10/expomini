@@ -12,6 +12,11 @@ __pycache__/
 # Virtual environment
 venv/
 .venv/
+venv_linux/
+
+# Archives
+*.zip
+
 
 # Environment variables (IMPORTANT)
 .env

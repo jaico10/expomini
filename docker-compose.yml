@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: codesentinel-db
+    environment:
+      POSTGRES_USER: minilang_user
+      POSTGRES_PASSWORD: jaico123
+      POSTGRES_DB: minilang_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    container_name: codesentinel-redis
+    ports:
+      - "6379:6379"
+    restart: always
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: codesentinel-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql://minilang_user:jaico123@db:5432/minilang_db
+      - REDIS_URL=redis://redis:6379/0
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
+    depends_on:
+      - db
+      - redis
+    restart: always
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: codesentinel-worker
+    command: celery -A backend.celery_app worker --loglevel=info -P solo
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql://minilang_user:jaico123@db:5432/minilang_db
+      - REDIS_URL=redis://redis:6379/0
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
+    depends_on:
+      - db
+      - redis
+    restart: always
+
+  frontend:
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+    container_name: codesentinel-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:8000}
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  pgdata:
